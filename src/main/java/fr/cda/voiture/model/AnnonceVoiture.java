@@ -1,4 +1,4 @@
-package fr.cda.voiture.projetscrapping.model;
+package fr.cda.voiture.model;
 
 /**
  * Annonce de voiture d'occasion récupérée sur un site de vente.
@@ -85,6 +85,9 @@ public class AnnonceVoiture {
         this.description = description;
         this.site = site;
         this.urlAnnonce = urlAnnonce;
+    }
+
+    public AnnonceVoiture() {
     }
 
     public int getIdAnnonce() {

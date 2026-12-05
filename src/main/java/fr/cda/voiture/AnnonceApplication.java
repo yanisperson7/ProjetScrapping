@@ -1,4 +1,4 @@
-package fr.cda.voiture.projetscrapping;
+package fr.cda.voiture;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;

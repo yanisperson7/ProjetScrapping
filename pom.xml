@@ -38,11 +38,22 @@
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>
-        <!-- Scrapping -->
+        <!-- Scrapping  - 4.21.0 -->
         <dependency>
             <groupId>org.htmlunit</groupId>
             <artifactId>htmlunit</artifactId>
             <version>5.7.0</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>2.0.16</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-nop</artifactId>
+            <version>2.0.16</version>
         </dependency>
     </dependencies>
 
@@ -66,7 +77,7 @@
                         <!-- Default configuration for running with: mvn clean javafx:run -->
                         <id>default-cli</id>
                         <configuration>
-                            <mainClass>org.example.projetscrapping/fr.cda.voiture.projetscrapping.AnnonceApplication
+                            <mainClass>org.example.projetscrapping/fr.cda.voiture.AnnonceApplication
                             </mainClass>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>

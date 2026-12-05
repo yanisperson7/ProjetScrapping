@@ -1,4 +1,4 @@
-package fr.cda.voiture.projetscrapping.controller;
+package fr.cda.voiture.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
