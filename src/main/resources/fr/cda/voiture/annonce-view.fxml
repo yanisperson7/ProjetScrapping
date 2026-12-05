@@ -26,7 +26,7 @@
                         <MenuItem fx:id="menuEnvoiCourriel" text="Envoi Courriel" />
                         <MenuItem fx:id="menuEnregistrerBdd" text="Enregistrer dans la base de données" />
                         <SeparatorMenuItem />
-                        <MenuItem fx:id="menuQuitter" text="Quitter" />
+                        <MenuItem fx:id="menuQuitter" onAction="#onQuitterClick" text="Quitter" />
                     </items>
                 </Menu>
                 <Menu text="Paramètres">
@@ -48,20 +48,20 @@
                         <Font name="System Bold" size="44.0" />
                     </font>
                 </Label>
-                <ComboBox fx:id="comboMarque" layoutX="75.0" layoutY="95.0" prefWidth="150.0" promptText="Marque" />
-                <ComboBox fx:id="comboModele" layoutX="242.0" layoutY="95.0" prefWidth="150.0" promptText="Modele" />
+                <ComboBox fx:id="comboMarque" layoutX="75.0" layoutY="95.0" onAction="#onMarqueChange" prefWidth="150.0" promptText="Marque" />
+                <ComboBox fx:id="comboModele" layoutX="242.0" layoutY="95.0" onAction="#verifierChamps" prefWidth="150.0" promptText="Modele" />
                 <TextField fx:id="textFieldVilleCP" layoutX="410.0" layoutY="95.0" promptText="Ville / Code postal" />
 
-                <CheckBox fx:id="checkLeBonCoin" layoutX="665.0" layoutY="95.0" mnemonicParsing="false" text="LeBonCoin">
+                <CheckBox fx:id="checkLeBonCoin" layoutX="665.0" layoutY="95.0" mnemonicParsing="false" onAction="#verifierChamps" text="LeBonCoin">
                     <font><Font size="14.0" /></font>
                 </CheckBox>
-                <CheckBox fx:id="checkLaCentrale" layoutX="665.0" layoutY="120.0" mnemonicParsing="false" text="LaCentrale">
+                <CheckBox fx:id="checkLaCentrale" layoutX="665.0" layoutY="120.0" mnemonicParsing="false" onAction="#verifierChamps" text="LaCentrale">
                     <font><Font size="14.0" /></font>
                 </CheckBox>
-                <CheckBox fx:id="checkAutoScout24" layoutX="665.0" layoutY="146.0" mnemonicParsing="false" text="AutoScout24">
+                <CheckBox fx:id="checkAutoScout24" layoutX="665.0" layoutY="146.0" mnemonicParsing="false" onAction="#verifierChamps" text="AutoScout24">
                     <font><Font size="14.0" /></font>
                 </CheckBox>
-                <Button fx:id="btnRechercher" layoutX="75.0" layoutY="135.0" mnemonicParsing="false" prefWidth="102.0" text="Rechercher" />
+                <Button fx:id="btnRechercher" layoutX="75.0" layoutY="135.0" mnemonicParsing="false" onAction="#onRechercherClick" prefWidth="102.0" text="Rechercher" />
                 <Button fx:id="btnEffacer" layoutX="190.0" layoutY="135.0" mnemonicParsing="false" onAction="#effacer" prefWidth="102.0" text="Effacer" />
                 <ProgressBar fx:id="progressRecherche" layoutX="75.0" layoutY="175.0" prefWidth="317.0" progress="0.0" visible="false" />
             </children>

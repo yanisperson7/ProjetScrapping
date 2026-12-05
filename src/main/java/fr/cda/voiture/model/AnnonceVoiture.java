@@ -1,12 +1,17 @@
 package fr.cda.voiture.model;
 
+import javafx.embed.swing.SwingFXUtils;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
+import java.net.URI;
+import java.net.URLConnection;
+
 /**
  * Annonce de voiture d'occasion récupérée sur un site de vente.
- * <p>
- * L'énergie et la transmission sont stockées telles qu'affichées sur le site
- * (ex : "Hybride rechargeable", "Boîte auto"), car chaque site les nomme différemment.
- * Une annonce issue du scraping a un id à 0 : la base de données lui en attribue un
- * lors de l'enregistrement.
  */
 public class AnnonceVoiture {
     private int idAnnonce;
@@ -22,6 +27,9 @@ public class AnnonceVoiture {
     private String description;
     private Site site;
     private String urlAnnonce;
+
+    /** Photo téléchargée (gardée en mémoire pour ne pas la retélécharger à chaque affichage). */
+    private Image imagePhoto;
 
     /**
      * Construit une annonce relue depuis la base de données (avec son identifiant).
@@ -211,5 +219,32 @@ public class AnnonceVoiture {
                 ", site=" + site +
                 ", urlAnnonce='" + urlAnnonce + '\'' +
                 '}';
+    }
+
+    public ImageView getPhoto() {
+        if (urlPhoto == null) {
+            return null;
+        }
+
+        // Première fois : on télécharge la photo
+        if (imagePhoto == null) {
+            try {
+                URLConnection connexion = new URI(urlPhoto).toURL().openConnection();
+                connexion.setRequestProperty("User-Agent", "Mozilla/5.0");   // on se présente comme un navigateur
+
+                try (InputStream flux = connexion.getInputStream()) {
+                    BufferedImage imageWebp = ImageIO.read(flux);            // lecture du WebP
+                    imagePhoto = SwingFXUtils.toFXImage(imageWebp, null);    // conversion pour JavaFX
+                }
+            } catch (Exception e) {
+                System.out.println("Photo impossible à charger : " + urlPhoto);
+                return null;
+            }
+        }
+
+        ImageView photo = new ImageView(imagePhoto);
+        photo.setFitWidth(150);          // largeur dans le tableau
+        photo.setPreserveRatio(true);    // on garde les proportions
+        return photo;
     }
 }

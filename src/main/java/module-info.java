@@ -3,7 +3,12 @@ module org.example.projetscrapping {
     requires javafx.fxml;
     requires org.htmlunit;
 
+    requires java.desktop;
+    requires javafx.swing;
+    requires com.twelvemonkeys.imageio.webp;
+
     opens fr.cda.voiture to javafx.fxml;
+    opens fr.cda.voiture.model to javafx.base;
     exports fr.cda.voiture;
     exports fr.cda.voiture.controller;
     opens fr.cda.voiture.controller to javafx.fxml;
