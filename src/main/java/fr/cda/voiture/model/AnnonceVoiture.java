@@ -1,26 +1,46 @@
 package fr.cda.voiture.projetscrapping.model;
 
 /**
- * Annonce de voiture d'occasion récupérée sur un site de vente
- * (Leboncoin, La Centrale ou AutoScout24).
+ * Annonce de voiture d'occasion récupérée sur un site de vente.
+ * <p>
+ * L'énergie et la transmission sont stockées telles qu'affichées sur le site
+ * (ex : "Hybride rechargeable", "Boîte auto"), car chaque site les nomme différemment.
+ * Une annonce issue du scraping a un id à 0 : la base de données lui en attribue un
+ * lors de l'enregistrement.
  */
 public class AnnonceVoiture {
     private int idAnnonce;
     private String marque;
     private String modele;
-    private Energie energie;
+    private String energie;
     private int kms;
     private int prix;
     private int annee;
     private String lieu;
-    private Transmission transmission;
+    private String transmission;
     private String urlPhoto;
     private String description;
     private Site site;
     private String urlAnnonce;
 
-
-    public AnnonceVoiture(int idAnnonce, String marque, String modele, Energie energie, int kms, int prix, int annee, String lieu, Transmission transmission, String urlPhoto, String description, Site site, String urlAnnonce) {
+    /**
+     * Construit une annonce relue depuis la base de données (avec son identifiant).
+     *
+     * @param idAnnonce    identifiant en base
+     * @param marque       marque du véhicule
+     * @param modele       modèle du véhicule
+     * @param energie      énergie telle qu'affichée sur le site
+     * @param kms          kilométrage
+     * @param prix         prix en euros
+     * @param annee        année de mise en circulation
+     * @param lieu         ville ou code postal
+     * @param transmission transmission telle qu'affichée sur le site
+     * @param urlPhoto     URL de la photo
+     * @param description  texte de l'annonce
+     * @param site         site d'origine
+     * @param urlAnnonce   URL de l'annonce sur le site
+     */
+    public AnnonceVoiture(int idAnnonce, String marque, String modele, String energie, int kms, int prix, int annee, String lieu, String transmission, String urlPhoto, String description, Site site, String urlAnnonce) {
         this.idAnnonce = idAnnonce;
         this.marque = marque;
         this.modele = modele;
@@ -36,7 +56,23 @@ public class AnnonceVoiture {
         this.urlAnnonce = urlAnnonce;
     }
 
-    public AnnonceVoiture(String marque, String modele, Energie energie, int kms, int prix, int annee, String lieu, Transmission transmission, String urlPhoto, String description, Site site, String urlAnnonce) {
+    /**
+     * Construit une annonce issue du scraping (sans identifiant, pas encore en base).
+     *
+     * @param marque       marque du véhicule
+     * @param modele       modèle du véhicule
+     * @param energie      énergie telle qu'affichée sur le site
+     * @param kms          kilométrage
+     * @param prix         prix en euros
+     * @param annee        année de mise en circulation
+     * @param lieu         ville ou code postal
+     * @param transmission transmission telle qu'affichée sur le site
+     * @param urlPhoto     URL de la photo
+     * @param description  texte de l'annonce
+     * @param site         site d'origine
+     * @param urlAnnonce   URL de l'annonce sur le site
+     */
+    public AnnonceVoiture(String marque, String modele, String energie, int kms, int prix, int annee, String lieu, String transmission, String urlPhoto, String description, Site site, String urlAnnonce) {
         this.marque = marque;
         this.modele = modele;
         this.energie = energie;
@@ -75,11 +111,11 @@ public class AnnonceVoiture {
         this.modele = modele;
     }
 
-    public Energie getEnergie() {
+    public String getEnergie() {
         return energie;
     }
 
-    public void setEnergie(Energie energie) {
+    public void setEnergie(String energie) {
         this.energie = energie;
     }
 
@@ -115,11 +151,11 @@ public class AnnonceVoiture {
         this.lieu = lieu;
     }
 
-    public Transmission getTransmission() {
+    public String getTransmission() {
         return transmission;
     }
 
-    public void setTransmission(Transmission transmission) {
+    public void setTransmission(String transmission) {
         this.transmission = transmission;
     }
 
@@ -161,12 +197,12 @@ public class AnnonceVoiture {
                 "idAnnonce=" + idAnnonce +
                 ", marque='" + marque + '\'' +
                 ", modele='" + modele + '\'' +
-                ", energie=" + energie +
+                ", energie='" + energie + '\'' +
                 ", kms=" + kms +
                 ", prix=" + prix +
                 ", annee=" + annee +
                 ", lieu='" + lieu + '\'' +
-                ", transmission=" + transmission +
+                ", transmission='" + transmission + '\'' +
                 ", urlPhoto='" + urlPhoto + '\'' +
                 ", description='" + description + '\'' +
                 ", site=" + site +

@@ -62,7 +62,7 @@
                     <font><Font size="14.0" /></font>
                 </CheckBox>
                 <Button fx:id="btnRechercher" layoutX="75.0" layoutY="135.0" mnemonicParsing="false" prefWidth="102.0" text="Rechercher" />
-                <Button fx:id="btnEffacer" layoutX="190.0" layoutY="135.0" mnemonicParsing="false" prefWidth="102.0" text="Effacer" />
+                <Button fx:id="btnEffacer" layoutX="190.0" layoutY="135.0" mnemonicParsing="false" onAction="#effacer" prefWidth="102.0" text="Effacer" />
                 <ProgressBar fx:id="progressRecherche" layoutX="75.0" layoutY="175.0" prefWidth="317.0" progress="0.0" visible="false" />
             </children>
         </AnchorPane>
