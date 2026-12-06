@@ -1,5 +1,6 @@
 package fr.cda.voiture.controller;
 
+import fr.cda.voiture.dao.DAOExceptions;
 import fr.cda.voiture.model.AnnonceVoiture;
 import fr.cda.voiture.model.Site;
 import fr.cda.voiture.service.AnnonceService;
@@ -7,14 +8,19 @@ import fr.cda.voiture.service.EnvoiMail;
 import fr.cda.voiture.service.PDFService;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.stage.FileChooser;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.IOException;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -237,6 +243,42 @@ public class AnnonceController {
             });
         });
         thread.start();
+    }
+
+    @FXML
+    public void onEnregistrerBddClick() {
+        if (tvAnnonce.getItems().isEmpty()) {
+            afficherMessage("Aucun résultat à enregistrer : lancez d'abord une recherche.");
+            return;
+        }
+
+        try {
+            int nombreAjoutees = annonceService.enregistrerEnBase(tvAnnonce.getItems());
+            int dejaPresentes = tvAnnonce.getItems().size() - nombreAjoutees;
+            afficherMessage(nombreAjoutees + " annonce(s) enregistrée(s), " + dejaPresentes + " déjà présente(s) en base.");
+        } catch (DAOExceptions e) {
+            afficherMessage("Erreur avec la base de données : " + e.getMessage());
+        }
+    }
+
+    @FXML
+    public void onParametresBddClick() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fr/cda/voiture/parametres-view.fxml"));
+            Scene scene = new Scene(loader.load());
+
+            Stage fenetre = new Stage();
+            fenetre.setTitle("Paramètres - Base de données");
+            fenetre.setScene(scene);
+
+            // Fenêtre pop-up : on ne peut plus cliquer sur la fenêtre principale tant qu'elle est ouverte
+            fenetre.initModality(Modality.APPLICATION_MODAL);
+            fenetre.initOwner(tvAnnonce.getScene().getWindow());
+            fenetre.showAndWait();
+
+        } catch (IOException e) {
+            afficherMessage("Impossible d'ouvrir la fenêtre des paramètres : " + e.getMessage());
+        }
     }
 
     /**

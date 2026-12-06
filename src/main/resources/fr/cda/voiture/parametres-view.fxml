@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefWidth="400.0" spacing="15.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="fr.cda.voiture.controller.ParametresController">
+    <padding>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+    </padding>
+    <children>
+        <Label text="Paramètres de la base de données">
+            <font>
+                <Font name="System Bold" size="16.0" />
+            </font>
+        </Label>
+
+        <!-- Grille : libellé à gauche, champ à droite -->
+        <GridPane hgap="10.0" vgap="10.0">
+            <children>
+                <Label text="Hôte :" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+                <TextField fx:id="textFieldHote" promptText="localhost" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+
+                <Label text="Port :" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                <TextField fx:id="textFieldPort" promptText="3306" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+
+                <Label text="Base :" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+                <TextField fx:id="textFieldBase" promptText="findcar" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+
+                <Label text="Utilisateur :" GridPane.rowIndex="3" GridPane.columnIndex="0" />
+                <TextField fx:id="textFieldUtilisateur" promptText="root" GridPane.rowIndex="3" GridPane.columnIndex="1" />
+
+                <Label text="Mot de passe :" GridPane.rowIndex="4" GridPane.columnIndex="0" />
+                <PasswordField fx:id="passwordFieldMotDePasse" GridPane.rowIndex="4" GridPane.columnIndex="1" />
+            </children>
+        </GridPane>
+
+        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+            <children>
+                <Button mnemonicParsing="false" onAction="#onAnnulerClick" prefWidth="100.0" text="Annuler" />
+                <Button mnemonicParsing="false" onAction="#onEnregistrerClick" prefWidth="100.0" text="Enregistrer" />
+            </children>
+        </HBox>
+    </children>
+</VBox>

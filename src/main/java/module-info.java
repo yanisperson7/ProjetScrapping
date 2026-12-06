@@ -13,6 +13,9 @@ module org.example.projetscrapping {
     requires layout;
     requires io;
 
+    requires java.sql;
+    requires mysql.connector.j;
+
     opens fr.cda.voiture to javafx.fxml;
     opens fr.cda.voiture.model to javafx.base;
     exports fr.cda.voiture;

@@ -56,3 +56,5 @@ config/secrets*
 ### Fichiers secrets et générés ###
 constantes.properties
 recherche.pdf
+aes.key
+parametres.enc

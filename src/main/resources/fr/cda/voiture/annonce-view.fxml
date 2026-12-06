@@ -24,14 +24,14 @@
                     <items>
                         <MenuItem fx:id="menuEnregistrerFichier" onAction="#onEnregistrerFichierClick" text="Enregistrer dans un fichier" />
                         <MenuItem fx:id="menuEnvoiCourriel" onAction="#onEnvoiCourrielClick" text="Envoi Courriel" />
-                        <MenuItem fx:id="menuEnregistrerBdd" text="Enregistrer dans la base de données" />
+                        <MenuItem fx:id="menuEnregistrerBdd" onAction="#onEnregistrerBddClick" text="Enregistrer dans la base de données" />
                         <SeparatorMenuItem />
                         <MenuItem fx:id="menuQuitter" onAction="#onQuitterClick" text="Quitter" />
                     </items>
                 </Menu>
                 <Menu text="Paramètres">
                     <items>
-                        <MenuItem fx:id="menuParametresBdd" text="Base de données" />
+                        <MenuItem fx:id="menuParametresBdd" onAction="#onParametresBddClick" text="Base de données" />
                     </items>
                 </Menu>
                 <Menu text="Aide">

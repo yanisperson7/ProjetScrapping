@@ -1,9 +1,13 @@
 package fr.cda.voiture.service;
 
+import fr.cda.voiture.dao.AnnonceDAO;
+import fr.cda.voiture.dao.AnnonceDAOImpl;
+import fr.cda.voiture.dao.DAOFactory;
 import fr.cda.voiture.model.AnnonceVoiture;
 import fr.cda.voiture.model.Site;
 import fr.cda.voiture.scraping.ScraperDistinxion;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,6 +21,7 @@ public class AnnonceService {
     private static final int MAX_RESULTATS = 50;
 
     private final ScraperDistinxion scraperDistinxion = new ScraperDistinxion();
+    private AnnonceDAO annonceDAO = DAOFactory.getInstance().getAnnonceDAO();
 
     /**
      * @return la liste des marques disponibles
@@ -50,5 +55,21 @@ public class AnnonceService {
         // Les autres sites seront ajoutés ici, sur le même modèle
 
         return resultats;
+    }
+    /**
+     * Enregistre les annonces en base de données (les doublons sont ignorés).
+     *
+     * @param annonces les annonces à enregistrer
+     * @return le nombre d'annonces ajoutées
+     * @throws SQLException en cas d'erreur avec la base
+     */
+    public int enregistrerEnBase(List<AnnonceVoiture> annonces) {
+        int nombreAjoutees = 0;
+        for (AnnonceVoiture annonce : annonces) {
+            if (annonceDAO.creer(annonce)) {
+                nombreAjoutees++;
+            }
+        }
+        return nombreAjoutees;
     }
 }
