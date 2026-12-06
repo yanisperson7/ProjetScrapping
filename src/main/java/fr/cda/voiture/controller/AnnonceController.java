@@ -3,21 +3,18 @@ package fr.cda.voiture.controller;
 import fr.cda.voiture.model.AnnonceVoiture;
 import fr.cda.voiture.model.Site;
 import fr.cda.voiture.service.AnnonceService;
+import fr.cda.voiture.service.EnvoiMail;
+import fr.cda.voiture.service.PDFService;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.ProgressBar;
-import javafx.scene.control.TableCell;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.stage.FileChooser;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,7 +34,7 @@ public class AnnonceController {
     @FXML
     private CheckBox checkLaCentrale;
     @FXML
-    private CheckBox checkAutoScout24;   // ⚠ affiche "AutoScout24" mais lance le scraping de Distinxion
+    private CheckBox checkDistinxion;   // ⚠ affiche "AutoScout24" mais lance le scraping de Distinxion
     @FXML
     private Button btnRechercher;
     @FXML
@@ -109,7 +106,7 @@ public class AnnonceController {
     public void verifierChamps() {
         boolean marqueChoisie = comboMarque.getValue() != null;
         boolean modeleChoisi = comboModele.getValue() != null;
-        boolean siteCoche = checkLeBonCoin.isSelected() || checkLaCentrale.isSelected() || checkAutoScout24.isSelected();
+        boolean siteCoche = checkLeBonCoin.isSelected() || checkLaCentrale.isSelected() || checkDistinxion.isSelected();
 
         // La ville n'est pas obligatoire : Distinxion n'indique pas le lieu des voitures
         boolean toutEstRempli = marqueChoisie && modeleChoisi && siteCoche;
@@ -131,7 +128,7 @@ public class AnnonceController {
         if (checkLaCentrale.isSelected()) {
             sites.add(Site.LACENTRALE);
         }
-        if (checkAutoScout24.isSelected()) {
+        if (checkDistinxion.isSelected()) {
             sites.add(Site.DISTINXION);
         }
 
@@ -160,16 +157,104 @@ public class AnnonceController {
         textFieldVilleCP.clear();
         checkLeBonCoin.setSelected(false);
         checkLaCentrale.setSelected(false);
-        checkAutoScout24.setSelected(false);
+        checkDistinxion.setSelected(false);
 
         verifierChamps();
     }
 
     /**
-     * Ferme l'application (menu Fichier > Quitter).
+     * Enregistre les résultats de la recherche dans un fichier PDF
+     */
+    @FXML
+    public void onEnregistrerFichierClick() {
+        if (tvAnnonce.getItems().isEmpty()) {
+            afficherMessage("Aucun résultat à enregistrer : lancez d'abord une recherche.");
+            return;
+        }
+
+        // Fenêtre "Enregistrer sous" : l'utilisateur choisit le nom et l'emplacement
+        FileChooser fenetre = new FileChooser();
+        fenetre.setTitle("Enregistrer les résultats");
+        fenetre.setInitialFileName("recherche.pdf");
+        fenetre.getExtensionFilters().add(new FileChooser.ExtensionFilter("Fichier PDF", "*.pdf"));
+        File fichier = fenetre.showSaveDialog(tvAnnonce.getScene().getWindow());
+
+        // L'utilisateur a cliqué sur Annuler
+        if (fichier == null) {
+            return;
+        }
+
+        try {
+            PDFService pdfService = new PDFService(fichier.getAbsolutePath());
+            pdfService.exporterAnnoncesPDF(tvAnnonce.getItems());
+            afficherMessage("Fichier enregistré : " + fichier.getAbsolutePath());
+        } catch (IOException e) {
+            afficherMessage("Erreur lors de l'enregistrement du fichier : " + e.getMessage());
+        }
+    }
+
+    /**
+     * Envoie les résultats de la recherche par email, dans un fichier PDF joint
+     */
+    @FXML
+    public void onEnvoiCourrielClick() {
+        if (tvAnnonce.getItems().isEmpty()) {
+            afficherMessage("Aucun résultat à envoyer : lancez d'abord une recherche.");
+            return;
+        }
+
+        // Fenêtre pop-up : l'utilisateur saisit l'adresse du destinataire
+        TextInputDialog fenetre = new TextInputDialog();
+        fenetre.setTitle("Envoi par courriel");
+        fenetre.setHeaderText("Adresse email du destinataire :");
+        String destinataire = fenetre.showAndWait().orElse("");
+
+        // L'utilisateur a annulé ou n'a rien saisi
+        if (destinataire.isBlank()) {
+            return;
+        }
+
+        // Création du PDF
+        String chemin = "recherche.pdf";
+        try {
+            PDFService pdfService = new PDFService(chemin);
+            pdfService.exporterAnnoncesPDF(tvAnnonce.getItems());
+        } catch (IOException e) {
+            afficherMessage("Impossible de créer le fichier à joindre : " + e.getMessage());
+            return;
+        }
+
+        // L'envoi prend quelques secondes : on le fait dans un autre thread
+        Thread thread = new Thread(() -> {
+            boolean ok = EnvoiMail.envoyer(destinataire, chemin);
+
+            Platform.runLater(() -> {
+                if (ok) {
+                    afficherMessage("Email envoyé à " + destinataire);
+                } else {
+                    afficherMessage("Échec de l'envoi de l'email.");
+                }
+            });
+        });
+        thread.start();
+    }
+
+    /**
+     * Ferme l'application.
      */
     @FXML
     public void onQuitterClick() {
         Platform.exit();
+    }
+
+    /**
+     * Affiche une fenêtre d'information.
+     * @param message le texte à afficher
+     */
+    private void afficherMessage(String message) {
+        Alert alerte = new Alert(Alert.AlertType.INFORMATION);
+        alerte.setHeaderText(null);
+        alerte.setContentText(message);
+        alerte.showAndWait();
     }
 }

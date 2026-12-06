@@ -7,6 +7,12 @@ module org.example.projetscrapping {
     requires javafx.swing;
     requires com.twelvemonkeys.imageio.webp;
 
+    requires jakarta.mail;
+
+    requires kernel;
+    requires layout;
+    requires io;
+
     opens fr.cda.voiture to javafx.fxml;
     opens fr.cda.voiture.model to javafx.base;
     exports fr.cda.voiture;

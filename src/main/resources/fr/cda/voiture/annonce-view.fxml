@@ -22,8 +22,8 @@
             <menus>
                 <Menu text="Fichier">
                     <items>
-                        <MenuItem fx:id="menuEnregistrerFichier" text="Enregistrer dans un fichier" />
-                        <MenuItem fx:id="menuEnvoiCourriel" text="Envoi Courriel" />
+                        <MenuItem fx:id="menuEnregistrerFichier" onAction="#onEnregistrerFichierClick" text="Enregistrer dans un fichier" />
+                        <MenuItem fx:id="menuEnvoiCourriel" onAction="#onEnvoiCourrielClick" text="Envoi Courriel" />
                         <MenuItem fx:id="menuEnregistrerBdd" text="Enregistrer dans la base de données" />
                         <SeparatorMenuItem />
                         <MenuItem fx:id="menuQuitter" onAction="#onQuitterClick" text="Quitter" />
@@ -58,7 +58,7 @@
                 <CheckBox fx:id="checkLaCentrale" layoutX="665.0" layoutY="120.0" mnemonicParsing="false" onAction="#verifierChamps" text="LaCentrale">
                     <font><Font size="14.0" /></font>
                 </CheckBox>
-                <CheckBox fx:id="checkAutoScout24" layoutX="665.0" layoutY="146.0" mnemonicParsing="false" onAction="#verifierChamps" text="AutoScout24">
+                <CheckBox fx:id="checkDistinxion" layoutX="665.0" layoutY="146.0" mnemonicParsing="false" onAction="#verifierChamps" text="Distinxion">
                     <font><Font size="14.0" /></font>
                 </CheckBox>
                 <Button fx:id="btnRechercher" layoutX="75.0" layoutY="135.0" mnemonicParsing="false" onAction="#onRechercherClick" prefWidth="102.0" text="Rechercher" />
