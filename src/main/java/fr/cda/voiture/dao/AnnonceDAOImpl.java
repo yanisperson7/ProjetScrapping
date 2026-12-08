@@ -11,51 +11,94 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Accès à la table "annonce".
+ * Accès aux annonces avec JDBC.
+ * <p>
+ * La base est normalisée : la marque, le modèle, l'énergie, la transmission et le site
+ * sont dans leurs propres tables, et l'annonce ne garde que leurs identifiants.
  */
 public class AnnonceDAOImpl implements AnnonceDAO {
-    private final String tableAnnonce = "annonce";
-    private final String idCOL = "id";
-    private final String marqueCOL = "marque";
-    private final String modeleCOL = "modele";
-    private final String energieCOL = "energie";
-    private final String kmsCOL = "kms";
-    private final String prixCOL = "prix";
-    private final String anneeCOL = "annee";
-    private final String lieuCOL = "lieu";
-    private final String transmissionCOL = "transmission";
-    private final String urlPhotoCOL = "url_photo";
-    private final String descriptionCOL = "description";
-    private final String siteCOL = "site";
-    private final String urlAnnonceCOL = "url_annonce";
 
     /**
-     * Enregistre une annonce. INSERT IGNORE : si l'URL de l'annonce existe déjà (colonne UNIQUE), MySQL ignore la ligne au lieu de créer un doublon.
+     * Enregistre une annonce. Si elle existe déjà (même URL), elle est ignorée.
+     * <p>
+     * Pour chaque table (marque, modèle, énergie, transmission) on fait 2 requêtes :
+     * - INSERT IGNORE : ajoute la valeur si elle n'existe pas encore (sinon rien ne se passe)
+     * - SELECT id : récupère son numéro, qu'on met ensuite dans l'annonce
      *
      * @param a l'annonce à enregistrer
      * @return true si l'annonce a été ajoutée, false si elle existait déjà
      */
     @Override
     public boolean creer(AnnonceVoiture a) {
-        String query = "INSERT IGNORE INTO " + tableAnnonce + " (" + marqueCOL + ", " + modeleCOL + ", "
-                + energieCOL + ", " + kmsCOL + ", " + prixCOL + ", " + anneeCOL + ", " + lieuCOL + ", "
-                + transmissionCOL + ", " + urlPhotoCOL + ", " + descriptionCOL + ", " + siteCOL + ", "
-                + urlAnnonceCOL + ") values(?,?,?,?,?,?,?,?,?,?,?,?)";
+        try (Connection c = DAOFactory.getInstance().getConnection()) {
 
-        try (Connection c = DAOFactory.getInstance().getConnection();
-             PreparedStatement ps = c.prepareStatement(query)) {
+            // ----- 1. La marque -----
+            PreparedStatement ps = c.prepareStatement("INSERT IGNORE INTO marque (nom) VALUES (?)");
             ps.setString(1, a.getMarque());
-            ps.setString(2, a.getModele());
-            ps.setString(3, a.getEnergie());
-            ps.setInt(4, a.getKms());
-            ps.setInt(5, a.getPrix());
-            ps.setInt(6, a.getAnnee());
-            ps.setString(7, a.getLieu());
-            ps.setString(8, a.getTransmission());
-            ps.setString(9, a.getUrlPhoto());
-            ps.setString(10, a.getDescription());
-            ps.setString(11, a.getSite().name());
-            ps.setString(12, a.getUrlAnnonce());
+            ps.executeUpdate();
+
+            ps = c.prepareStatement("SELECT id FROM marque WHERE nom = ?");
+            ps.setString(1, a.getMarque());
+            ResultSet rs = ps.executeQuery();
+            rs.next();
+            int idMarque = rs.getInt("id");
+
+            // ----- 2. Le modèle (il appartient à la marque) -----
+            ps = c.prepareStatement("INSERT IGNORE INTO modele (nom, id_marque) VALUES (?, ?)");
+            ps.setString(1, a.getModele());
+            ps.setInt(2, idMarque);
+            ps.executeUpdate();
+
+            ps = c.prepareStatement("SELECT id FROM modele WHERE nom = ? AND id_marque = ?");
+            ps.setString(1, a.getModele());
+            ps.setInt(2, idMarque);
+            rs = ps.executeQuery();
+            rs.next();
+            int idModele = rs.getInt("id");
+
+            // ----- 3. L'énergie -----
+            ps = c.prepareStatement("INSERT IGNORE INTO energie (libelle) VALUES (?)");
+            ps.setString(1, a.getEnergie());
+            ps.executeUpdate();
+
+            ps = c.prepareStatement("SELECT id FROM energie WHERE libelle = ?");
+            ps.setString(1, a.getEnergie());
+            rs = ps.executeQuery();
+            rs.next();
+            int idEnergie = rs.getInt("id");
+
+            // ----- 4. La transmission -----
+            ps = c.prepareStatement("INSERT IGNORE INTO transmission (libelle) VALUES (?)");
+            ps.setString(1, a.getTransmission());
+            ps.executeUpdate();
+
+            ps = c.prepareStatement("SELECT id FROM transmission WHERE libelle = ?");
+            ps.setString(1, a.getTransmission());
+            rs = ps.executeQuery();
+            rs.next();
+            int idTransmission = rs.getInt("id");
+
+            // ----- 5. Le site (déjà dans la table grâce au script SQL) -----
+            ps = c.prepareStatement("SELECT id FROM site WHERE nom = ?");
+            ps.setString(1, a.getSite().name());   // ex : "DISTINXION"
+            rs = ps.executeQuery();
+            rs.next();
+            int idSite = rs.getInt("id");
+
+            // ----- 6. L'annonce, avec tous les numéros récupérés -----
+            ps = c.prepareStatement("INSERT IGNORE INTO annonce (prix, kms, annee, lieu, url_photo, description, "
+                                    + "url_annonce, id_modele, id_energie, id_transmission, id_site) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
+            ps.setInt(1, a.getPrix());
+            ps.setInt(2, a.getKms());
+            ps.setInt(3, a.getAnnee());
+            ps.setString(4, a.getLieu());
+            ps.setString(5, a.getUrlPhoto());
+            ps.setString(6, a.getDescription());
+            ps.setString(7, a.getUrlAnnonce());
+            ps.setInt(8, idModele);
+            ps.setInt(9, idEnergie);
+            ps.setInt(10, idTransmission);
+            ps.setInt(11, idSite);
 
             int lignesAjoutees = ps.executeUpdate();
             if (lignesAjoutees == 1) {
@@ -74,7 +117,19 @@ public class AnnonceDAOImpl implements AnnonceDAO {
      */
     @Override
     public List<AnnonceVoiture> lister() {
-        String query = "SELECT * FROM " + tableAnnonce;
+        // Les JOIN relient l'annonce aux autres tables pour retrouver les noms
+        String query = """
+        SELECT a.id, a.prix, a.kms, a.annee, a.lieu, a.url_photo, a.description, a.url_annonce,
+               ma.nom AS marque, mo.nom AS modele,
+               e.libelle AS energie, t.libelle AS transmission, s.nom AS site
+        FROM annonce a
+        INNER JOIN modele mo ON a.id_modele = mo.id
+        INNER JOIN marque ma ON mo.id_marque = ma.id
+        INNER JOIN site s ON a.id_site = s.id
+        INNER JOIN energie e ON a.id_energie = e.id
+        INNER JOIN transmission t ON a.id_transmission = t.id
+        """;
+
         List<AnnonceVoiture> listeAnnonces = new ArrayList<>();
 
         try (Connection c = DAOFactory.getInstance().getConnection();
@@ -83,19 +138,19 @@ public class AnnonceDAOImpl implements AnnonceDAO {
 
             while (rs.next()) {
                 AnnonceVoiture a = new AnnonceVoiture();
-                a.setIdAnnonce(rs.getInt(idCOL));
-                a.setMarque(rs.getString(marqueCOL));
-                a.setModele(rs.getString(modeleCOL));
-                a.setEnergie(rs.getString(energieCOL));
-                a.setKms(rs.getInt(kmsCOL));
-                a.setPrix(rs.getInt(prixCOL));
-                a.setAnnee(rs.getInt(anneeCOL));
-                a.setLieu(rs.getString(lieuCOL));
-                a.setTransmission(rs.getString(transmissionCOL));
-                a.setUrlPhoto(rs.getString(urlPhotoCOL));
-                a.setDescription(rs.getString(descriptionCOL));
-                a.setSite(Site.valueOf(rs.getString(siteCOL)));
-                a.setUrlAnnonce(rs.getString(urlAnnonceCOL));
+                a.setIdAnnonce(rs.getInt("id"));
+                a.setMarque(rs.getString("marque"));
+                a.setModele(rs.getString("modele"));
+                a.setEnergie(rs.getString("energie"));
+                a.setKms(rs.getInt("kms"));
+                a.setPrix(rs.getInt("prix"));
+                a.setAnnee(rs.getInt("annee"));
+                a.setLieu(rs.getString("lieu"));
+                a.setTransmission(rs.getString("transmission"));
+                a.setUrlPhoto(rs.getString("url_photo"));
+                a.setDescription(rs.getString("description"));
+                a.setSite(Site.valueOf(rs.getString("site")));   // "DISTINXION" -> Site.DISTINXION
+                a.setUrlAnnonce(rs.getString("url_annonce"));
                 listeAnnonces.add(a);
             }
             return listeAnnonces;
