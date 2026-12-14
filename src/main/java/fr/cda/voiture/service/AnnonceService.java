@@ -1,27 +1,38 @@
 package fr.cda.voiture.service;
 
 import fr.cda.voiture.dao.AnnonceDAO;
-import fr.cda.voiture.dao.AnnonceDAOImpl;
 import fr.cda.voiture.dao.DAOFactory;
 import fr.cda.voiture.model.AnnonceVoiture;
 import fr.cda.voiture.model.Site;
 import fr.cda.voiture.scraping.ScraperDistinxion;
 
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Service de recherche d'annonces.
- * Fait le lien entre le controller (la fenêtre) et les scrapers :
+ * Fait le lien entre le controller (la fenêtre), les scrapers et la base de données.
  */
 public class AnnonceService {
 
-    /** Nombre maximum d'annonces affichées. */
-    private static final int MAX_RESULTATS = 50;
-
     private final ScraperDistinxion scraperDistinxion = new ScraperDistinxion();
-    private AnnonceDAO annonceDAO = DAOFactory.getInstance().getAnnonceDAO();
+    private AnnonceDAO annonceDAO;
+
+    /**
+     * Constructeur utilisé par l'application.
+     * Le DAO sera créé au moment d'enregistrer en base.
+     */
+    public AnnonceService() {
+    }
+
+    /**
+     * Constructeur utilisé par les tests : on lui donne le DAO à utiliser.
+     *
+     * @param annonceDAO le DAO des annonces
+     */
+    public AnnonceService(AnnonceDAO annonceDAO) {
+        this.annonceDAO = annonceDAO;
+    }
 
     /**
      * @return la liste des marques disponibles
@@ -44,7 +55,7 @@ public class AnnonceService {
      * @param marque la marque choisie
      * @param modele le modèle choisi
      * @param sites  les sites cochés
-     * @return les annonces trouvées (50 maximum)
+     * @return les annonces trouvées
      */
     public List<AnnonceVoiture> rechercher(String marque, String modele, List<Site> sites) {
         List<AnnonceVoiture> resultats = new ArrayList<>();
@@ -56,14 +67,19 @@ public class AnnonceService {
 
         return resultats;
     }
+
     /**
      * Enregistre les annonces en base de données (les doublons sont ignorés).
      *
      * @param annonces les annonces à enregistrer
      * @return le nombre d'annonces ajoutées
-     * @throws SQLException en cas d'erreur avec la base
      */
     public int enregistrerEnBase(List<AnnonceVoiture> annonces) {
+        // Dans l'application, le DAO est créé ici (connexion MySQL)
+        if (annonceDAO == null) {
+            annonceDAO = DAOFactory.getInstance().getAnnonceDAO();
+        }
+
         int nombreAjoutees = 0;
         for (AnnonceVoiture annonce : annonces) {
             if (annonceDAO.creer(annonce)) {

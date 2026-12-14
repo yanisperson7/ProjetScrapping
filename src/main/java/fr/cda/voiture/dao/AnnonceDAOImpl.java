@@ -18,6 +18,15 @@ import java.util.List;
  */
 public class AnnonceDAOImpl implements AnnonceDAO {
 
+    private Connection connection;
+
+    /**
+     * @param connection la connexion à la base (MySQL dans l'application, H2 dans les tests)
+     */
+    public AnnonceDAOImpl(Connection connection) {
+        this.connection = connection;
+    }
+
     /**
      * Enregistre une annonce. Si elle existe déjà (même URL), elle est ignorée.
      * <p>
@@ -30,26 +39,26 @@ public class AnnonceDAOImpl implements AnnonceDAO {
      */
     @Override
     public boolean creer(AnnonceVoiture a) {
-        try (Connection c = DAOFactory.getInstance().getConnection()) {
+        try {
 
             // ----- 1. La marque -----
-            PreparedStatement ps = c.prepareStatement("INSERT IGNORE INTO marque (nom) VALUES (?)");
+            PreparedStatement ps = connection.prepareStatement("INSERT IGNORE INTO marque (nom) VALUES (?)");
             ps.setString(1, a.getMarque());
             ps.executeUpdate();
 
-            ps = c.prepareStatement("SELECT id FROM marque WHERE nom = ?");
+            ps = connection.prepareStatement("SELECT id FROM marque WHERE nom = ?");
             ps.setString(1, a.getMarque());
             ResultSet rs = ps.executeQuery();
             rs.next();
             int idMarque = rs.getInt("id");
 
             // ----- 2. Le modèle (il appartient à la marque) -----
-            ps = c.prepareStatement("INSERT IGNORE INTO modele (nom, id_marque) VALUES (?, ?)");
+            ps = connection.prepareStatement("INSERT IGNORE INTO modele (nom, id_marque) VALUES (?, ?)");
             ps.setString(1, a.getModele());
             ps.setInt(2, idMarque);
             ps.executeUpdate();
 
-            ps = c.prepareStatement("SELECT id FROM modele WHERE nom = ? AND id_marque = ?");
+            ps = connection.prepareStatement("SELECT id FROM modele WHERE nom = ? AND id_marque = ?");
             ps.setString(1, a.getModele());
             ps.setInt(2, idMarque);
             rs = ps.executeQuery();
@@ -57,37 +66,37 @@ public class AnnonceDAOImpl implements AnnonceDAO {
             int idModele = rs.getInt("id");
 
             // ----- 3. L'énergie -----
-            ps = c.prepareStatement("INSERT IGNORE INTO energie (libelle) VALUES (?)");
+            ps = connection.prepareStatement("INSERT IGNORE INTO energie (libelle) VALUES (?)");
             ps.setString(1, a.getEnergie());
             ps.executeUpdate();
 
-            ps = c.prepareStatement("SELECT id FROM energie WHERE libelle = ?");
+            ps = connection.prepareStatement("SELECT id FROM energie WHERE libelle = ?");
             ps.setString(1, a.getEnergie());
             rs = ps.executeQuery();
             rs.next();
             int idEnergie = rs.getInt("id");
 
             // ----- 4. La transmission -----
-            ps = c.prepareStatement("INSERT IGNORE INTO transmission (libelle) VALUES (?)");
+            ps = connection.prepareStatement("INSERT IGNORE INTO transmission (libelle) VALUES (?)");
             ps.setString(1, a.getTransmission());
             ps.executeUpdate();
 
-            ps = c.prepareStatement("SELECT id FROM transmission WHERE libelle = ?");
+            ps = connection.prepareStatement("SELECT id FROM transmission WHERE libelle = ?");
             ps.setString(1, a.getTransmission());
             rs = ps.executeQuery();
             rs.next();
             int idTransmission = rs.getInt("id");
 
             // ----- 5. Le site (déjà dans la table grâce au script SQL) -----
-            ps = c.prepareStatement("SELECT id FROM site WHERE nom = ?");
+            ps = connection.prepareStatement("SELECT id FROM site WHERE nom = ?");
             ps.setString(1, a.getSite().name());   // ex : "DISTINXION"
             rs = ps.executeQuery();
             rs.next();
             int idSite = rs.getInt("id");
 
             // ----- 6. L'annonce, avec tous les numéros récupérés -----
-            ps = c.prepareStatement("INSERT IGNORE INTO annonce (prix, kms, annee, lieu, url_photo, description, "
-                                    + "url_annonce, id_modele, id_energie, id_transmission, id_site) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
+            ps = connection.prepareStatement("INSERT IGNORE INTO annonce (prix, kms, annee, lieu, url_photo, description, "
+                    + "url_annonce, id_modele, id_energie, id_transmission, id_site) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
             ps.setInt(1, a.getPrix());
             ps.setInt(2, a.getKms());
             ps.setInt(3, a.getAnnee());
@@ -132,8 +141,7 @@ public class AnnonceDAOImpl implements AnnonceDAO {
 
         List<AnnonceVoiture> listeAnnonces = new ArrayList<>();
 
-        try (Connection c = DAOFactory.getInstance().getConnection();
-             PreparedStatement ps = c.prepareStatement(query);
+        try (PreparedStatement ps = connection.prepareStatement(query);
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {

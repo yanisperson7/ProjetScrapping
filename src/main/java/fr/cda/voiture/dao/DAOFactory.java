@@ -61,6 +61,6 @@ public class DAOFactory {
      * @return le DAO des annonces
      */
     public AnnonceDAO getAnnonceDAO() {
-        return new AnnonceDAOImpl();
+        return new AnnonceDAOImpl(getConnection());
     }
 }

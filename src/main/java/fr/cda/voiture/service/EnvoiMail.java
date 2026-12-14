@@ -13,6 +13,8 @@ import jakarta.mail.internet.MimeMultipart;
 
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
 public class EnvoiMail {
@@ -28,7 +30,7 @@ public class EnvoiMail {
     public static boolean envoyer(String destinataire, String fichier) {
         Properties constantes = new Properties();
 
-        try (FileInputStream flux = new FileInputStream("constantes.properties")) {
+        try (InputStreamReader flux = new InputStreamReader(new FileInputStream("constantes.properties"), StandardCharsets.UTF_8)) {
             constantes.load(flux);
         } catch (IOException e) {
             System.out.println("Impossible de lire constantes.properties : " + e.getMessage());
@@ -58,7 +60,7 @@ public class EnvoiMail {
         try {
             // le texte
             MimeBodyPart texte = new MimeBodyPart();
-            texte.setText(corps);
+            texte.setText(corps, "UTF-8");
 
             // le fichier joint
             MimeBodyPart piece = new MimeBodyPart();
@@ -70,10 +72,10 @@ public class EnvoiMail {
             contenu.addBodyPart(piece);
 
             // Crée le message
-            Message message = new MimeMessage(session);
+            MimeMessage message = new MimeMessage(session);
             message.setFrom(new InternetAddress(expediteur)); // Format valide
             message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(destinataire)); // Destinataire
-            message.setSubject(sujet); // Objet
+            message.setSubject(sujet, "UTF-8"); // Objet
             message.setContent(contenu); // Pose le contenu
 
             // Ouverture de connexion, authentification et transmission du message
