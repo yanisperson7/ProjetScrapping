@@ -1,0 +1,15 @@
+image: maven:3.9-eclipse-temurin-21
+
+stages:
+  - test
+
+tests:
+  stage: test
+  before_script:
+    # Crée constantes.properties à partir des variables secrètes de GitLab
+    - echo "mail.expediteur=$MAIL_EXPEDITEUR" > constantes.properties
+    - echo "mail.motdepasse=$MAIL_MOTDEPASSE" >> constantes.properties
+    - echo "mail.sujet=Résultat de la recherche Find'Car" >> constantes.properties
+    - echo "mail.corps=Bonjour, vous trouverez en pièce jointe le résultat de la recherche Find'Car." >> constantes.properties
+  script:
+    - mvn test
