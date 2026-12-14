@@ -12,4 +12,4 @@ tests:
     - echo "mail.sujet=Résultat de la recherche Find'Car" >> constantes.properties
     - echo "mail.corps=Bonjour, vous trouverez en pièce jointe le résultat de la recherche Find'Car." >> constantes.properties
   script:
-    - mvn test
+    - mvn verify sonar:sonar -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.token=$SONAR_TOKEN
