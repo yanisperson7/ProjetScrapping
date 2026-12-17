@@ -230,11 +230,11 @@ public class AnnonceVoiture {
         if (imagePhoto == null) {
             try {
                 URLConnection connexion = new URI(urlPhoto).toURL().openConnection();
-                connexion.setRequestProperty("User-Agent", "Mozilla/5.0");   // on se présente comme un navigateur
+                connexion.setRequestProperty("User-Agent", "Mozilla/5.0");         // on se présente comme un navigateur
 
-                try (InputStream flux = connexion.getInputStream()) {
-                    BufferedImage imageWebp = ImageIO.read(flux);            // lecture du WebP
-                    imagePhoto = SwingFXUtils.toFXImage(imageWebp, null);    // conversion pour JavaFX
+                try (InputStream flux = connexion.getInputStream()) {              // on récupère les octets de l'image
+                    BufferedImage imageWebp = ImageIO.read(flux);                  // lits les octots pour en faire une image java, la dépendance TwelveMonkeys permet à ImageIO de lire ce format
+                    imagePhoto = SwingFXUtils.toFXImage(imageWebp, null);    // Convertit la BufferedImage en Image JavaFX, puis la range dans l'attribut imagePhoto
                 }
             } catch (Exception e) {
                 System.out.println("Photo impossible à charger : " + urlPhoto);

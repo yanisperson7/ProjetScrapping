@@ -11,16 +11,19 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.stage.FileChooser;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+import java.awt.*;
+import javafx.scene.input.MouseEvent;
 import java.io.File;
 import java.io.IOException;
-import java.sql.SQLException;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,7 +41,7 @@ public class AnnonceController {
     @FXML
     private CheckBox checkLeBonCoin;
     @FXML
-    private CheckBox checkLaCentrale;
+    private CheckBox checkGuerCoet;
     @FXML
     private CheckBox checkDistinxion;   // ⚠ affiche "AutoScout24" mais lance le scraping de Distinxion
     @FXML
@@ -112,7 +115,7 @@ public class AnnonceController {
     public void verifierChamps() {
         boolean marqueChoisie = comboMarque.getValue() != null;
         boolean modeleChoisi = comboModele.getValue() != null;
-        boolean siteCoche = checkLeBonCoin.isSelected() || checkLaCentrale.isSelected() || checkDistinxion.isSelected();
+        boolean siteCoche = checkLeBonCoin.isSelected() || checkGuerCoet.isSelected() || checkDistinxion.isSelected();
 
         // La ville n'est pas obligatoire : Distinxion n'indique pas le lieu des voitures
         boolean toutEstRempli = marqueChoisie && modeleChoisi && siteCoche;
@@ -131,8 +134,8 @@ public class AnnonceController {
         if (checkLeBonCoin.isSelected()) {
             sites.add(Site.LEBONCOIN);
         }
-        if (checkLaCentrale.isSelected()) {
-            sites.add(Site.LACENTRALE);
+        if (checkGuerCoet.isSelected()) {
+            sites.add(Site.GUERCOET);
         }
         if (checkDistinxion.isSelected()) {
             sites.add(Site.DISTINXION);
@@ -162,7 +165,7 @@ public class AnnonceController {
         comboModele.getSelectionModel().clearSelection();
         textFieldVilleCP.clear();
         checkLeBonCoin.setSelected(false);
-        checkLaCentrale.setSelected(false);
+        checkGuerCoet.setSelected(false);
         checkDistinxion.setSelected(false);
 
         verifierChamps();
@@ -278,6 +281,20 @@ public class AnnonceController {
 
         } catch (IOException e) {
             afficherMessage("Impossible d'ouvrir la fenêtre des paramètres : " + e.getMessage());
+        }
+    }
+
+    /**
+     * Ouvre l'annonce sur le site d'origine au double-clic
+     */
+    // Double-clic sur une ligne du tableau : ouvre l'annonce dans le navigateur
+    @FXML
+    private void onTableauClick(MouseEvent event) throws Exception {
+        AnnonceVoiture annonce = tvAnnonce.getSelectionModel().getSelectedItem(); // Selection de l'annonce
+
+        if (event.getClickCount() == 2 && annonce != null) {
+            URI adresse = new URI(annonce.getUrlAnnonce()); // transforme le texte de l'adresse en une adresse web
+            Desktop.getDesktop().browse(adresse); // on ouvre cette adresse dans le navigateur de l'ordinateur
         }
     }
 

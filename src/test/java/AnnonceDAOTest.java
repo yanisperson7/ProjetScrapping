@@ -21,7 +21,7 @@ public class AnnonceDAOTest {
 
     @BeforeEach
     void setUp() throws SQLException {
-        // Base H2 en mémoire, qui comprend le SQL de MySQL (INSERT IGNORE)
+        // Base H2
         connection = DriverManager.getConnection("jdbc:h2:mem:findcar;MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "");
         try (Statement st = connection.createStatement()) {
             st.execute("create table marque (id int auto_increment primary key, nom varchar(50) unique)");

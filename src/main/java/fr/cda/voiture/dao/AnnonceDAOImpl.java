@@ -11,8 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Accès aux annonces avec JDBC.
- * <p>
+ * Accès aux annonces
  * La base est normalisée : la marque, le modèle, l'énergie, la transmission et le site
  * sont dans leurs propres tables, et l'annonce ne garde que leurs identifiants.
  */
@@ -29,7 +28,6 @@ public class AnnonceDAOImpl implements AnnonceDAO {
 
     /**
      * Enregistre une annonce. Si elle existe déjà (même URL), elle est ignorée.
-     * <p>
      * Pour chaque table (marque, modèle, énergie, transmission) on fait 2 requêtes :
      * - INSERT IGNORE : ajoute la valeur si elle n'existe pas encore (sinon rien ne se passe)
      * - SELECT id : récupère son numéro, qu'on met ensuite dans l'annonce

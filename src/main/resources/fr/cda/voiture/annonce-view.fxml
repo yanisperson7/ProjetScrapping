@@ -55,7 +55,7 @@
                 <CheckBox fx:id="checkLeBonCoin" layoutX="665.0" layoutY="95.0" mnemonicParsing="false" onAction="#verifierChamps" text="LeBonCoin">
                     <font><Font size="14.0" /></font>
                 </CheckBox>
-                <CheckBox fx:id="checkLaCentrale" layoutX="665.0" layoutY="120.0" mnemonicParsing="false" onAction="#verifierChamps" text="LaCentrale">
+                <CheckBox fx:id="checkGuerCoet" layoutX="665.0" layoutY="120.0" mnemonicParsing="false" onAction="#verifierChamps" text="Guer Coët Automobiles">
                     <font><Font size="14.0" /></font>
                 </CheckBox>
                 <CheckBox fx:id="checkDistinxion" layoutX="665.0" layoutY="146.0" mnemonicParsing="false" onAction="#verifierChamps" text="Distinxion">
@@ -66,7 +66,7 @@
                 <ProgressBar fx:id="progressRecherche" layoutX="75.0" layoutY="175.0" prefWidth="317.0" progress="0.0" visible="false" />
             </children>
         </AnchorPane>
-        <TableView fx:id="tvAnnonce" VBox.vgrow="ALWAYS">
+        <TableView fx:id="tvAnnonce" onMouseClicked="#onTableauClick" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="tcModele" prefWidth="130.0" text="Modele" />
                 <TableColumn fx:id="tcEnergie" prefWidth="90.0" text="Energie" />

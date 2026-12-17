@@ -25,8 +25,7 @@ public class ScraperDistinxion {
     private static final int MAX_RESULTATS = 50;
 
     /**
-     * Crée le navigateur sans fenêtre de HTMLUnit, avec les mêmes réglages
-     * pour les 3 méthodes du scraper.
+     * Crée le navigateur sans fenêtre de HTMLUnit, avec les mêmes réglages pour les 3 méthodes du scraper.
      *
      * @return un WebClient configuré
      */
@@ -43,8 +42,8 @@ public class ScraperDistinxion {
     /**
      * Recherche les annonces d'une marque et d'un modèle sur Distinxion.
      *
-     * @param marque la marque choisie (ex : "BMW")
-     * @param modele le modèle choisi (ex : "Serie 1")
+     * @param marque la marque choisie
+     * @param modele le modèle choisi
      * @return la liste des annonces trouvées (vide si erreur)
      */
     public List<AnnonceVoiture> rechercher(String marque, String modele) {
@@ -102,7 +101,7 @@ public class ScraperDistinxion {
                 annonce.setEnergie(morceaux[2].trim());
                 annonce.setTransmission(morceaux[3].trim());
 
-                // Lien de l'annonce : le site donne "/voitures/bmw/serie-1/835762", on ajoute le début
+                // Lien de l'annonce
                 annonce.setUrlAnnonce("https://www.distinxion.fr" + carte.getAttribute("href"));
 
                 // Prix, ex : "31 480€" -> 31480
@@ -158,12 +157,11 @@ public class ScraperDistinxion {
 
     /**
      * Récupère les modèles disponibles pour une marque.
-     * <p>
      * Le site n'a pas de liste de modèles par marque : on ouvre la page de la marque
      * (ex : /voitures/bmw) et on lit le modèle dans le lien de chaque annonce
      * (ex : "/voitures/bmw/serie-1/835762" -> "SERIE 1").
      *
-     * @param marque la marque choisie (ex : "BMW")
+     * @param marque la marque choisie
      * @return les modèles triés, ex : ["SERIE 1", "SERIE 3", "X1"] (vide si erreur)
      */
     public List<String> listerModeles(String marque) {

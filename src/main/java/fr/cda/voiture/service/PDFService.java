@@ -21,7 +21,7 @@ public class PDFService {
     private String fichier;
 
     /**
-     * @param fichier le chemin du fichier PDF à créer (ex : C:/Users/moi/recherche.pdf)
+     * @param fichier le chemin du fichier PDF à créer
      */
     public PDFService(String fichier) {
         this.fichier = fichier;
@@ -40,8 +40,7 @@ public class PDFService {
         // Création du contenu de la page, en A4 à l'horizontale pour que le tableau tienne
         Document doc = new Document(pdfDoc, PageSize.A4.rotate());
 
-        // Police à largeur fixe (comme une machine à écrire) : toutes les lettres
-        // ont la même largeur, donc les colonnes du tableau restent alignées
+        // Police à largeur fixe : toutes les lettres ont la même largeur, donc les colonnes du tableau restent alignées
         PdfFont myFont = PdfFontFactory.createFont(StandardFonts.COURIER);
         doc.setFont(myFont);
         doc.setFontSize(9);

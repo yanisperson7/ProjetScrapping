@@ -21,7 +21,7 @@ public class EnvoiMailTest {
 
         String destinataire = constantes.getProperty("mail.expediteur");
 
-        // Un petit fichier à mettre en pièce jointe
+        // Un fichier à mettre en pièce jointe
         Path fichier = Path.of("test-mail.txt");
         Files.writeString(fichier, "Test de l'envoi de mail");
 

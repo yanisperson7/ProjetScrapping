@@ -7,7 +7,7 @@ package fr.cda.voiture.model;
 public enum Site {
     DISTINXION("Distinxion"),
     LEBONCOIN("Leboncoin"),
-    LACENTRALE("La Centrale");
+    GUERCOET("Guer Coët Automobiles");
 
     private final String libelle;
 
