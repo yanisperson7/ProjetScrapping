@@ -36,7 +36,7 @@
                 </Menu>
                 <Menu text="Aide">
                     <items>
-                        <MenuItem fx:id="menuModeEmploi" text="Mode d'emploi" />
+                        <MenuItem fx:id="menuModeEmploi" onAction="#onModeEmploiClick" text="Mode d'emploi" />
                     </items>
                 </Menu>
             </menus>

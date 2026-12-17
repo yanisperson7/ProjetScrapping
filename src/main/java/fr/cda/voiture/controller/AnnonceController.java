@@ -298,6 +298,18 @@ public class AnnonceController {
         }
     }
 
+    // Ouvre le mode d'emploi en PDF
+    @FXML
+    private void onModeEmploiClick() throws Exception {
+        File modeEmploi = new File("ModeEmploiFindCar.pdf");
+
+        if (modeEmploi.exists()) {
+            Desktop.getDesktop().open(modeEmploi);
+        } else {
+            afficherMessage("Le mode d'emploi est introuvable.");
+        }
+    }
+
     /**
      * Ferme l'application.
      */
