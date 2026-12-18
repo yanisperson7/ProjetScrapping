@@ -101,13 +101,24 @@ public class AnnonceController {
     @FXML
     public void onMarqueChange() {
         comboModele.getItems().clear();
+        verifierChamps();
 
         String marque = comboMarque.getValue();
-        if (marque != null) {
-            comboModele.getItems().setAll(annonceService.getModeles(marque));
+        if (marque == null) {
+            return;
         }
 
-        verifierChamps();
+        // Le chargement des modèles prend 1 à 2 secondes : on le fait dans un autre thread
+        progressRecherche.setVisible(true);
+        new Thread(() -> {
+            List<String> modeles = annonceService.getModeles(marque);
+
+            Platform.runLater(() -> {
+                comboModele.getItems().setAll(modeles);
+                progressRecherche.setVisible(false);
+            });
+        }).start();
+
     }
 
     /**
