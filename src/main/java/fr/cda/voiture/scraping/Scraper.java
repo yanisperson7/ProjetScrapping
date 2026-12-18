@@ -4,7 +4,6 @@ import fr.cda.voiture.model.AnnonceVoiture;
 import org.htmlunit.BrowserVersion;
 import org.htmlunit.WebClient;
 import java.util.List;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public abstract class Scraper {

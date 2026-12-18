@@ -14,6 +14,7 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.logging.Level;
 
 /**
  * Scraper du site Distinxion (https://www.distinxion.fr).
@@ -100,7 +101,7 @@ public class ScraperDistinxion extends Scraper {
                 annonces.add(annonce);
             }
         } catch (URISyntaxException | IOException | NumberFormatException e) {
-            System.err.println("Erreur lors du scraping de Distinxion : " + e.getMessage());
+            LOGGER.log(Level.WARNING, "Erreur lors du scraping de Guer Coët", e);
         } finally {
             webClient.close();
         }
