@@ -13,6 +13,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
 
 /**
  * Scraper du site Guer Coët Automobiles (https://www.guercoetauto.com).
@@ -104,7 +105,7 @@ public class ScraperGuerCoet extends Scraper{
                 }
             }
         } catch (URISyntaxException | IOException | NumberFormatException e) {
-            System.err.println("Erreur lors du scraping de Guer Coët : " + e.getMessage());
+            LOGGER.log(Level.WARNING, "Erreur lors du scraping de Guer Coët", e);
         } finally {
             webClient.close();
         }

@@ -26,6 +26,9 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 /**
  * Controller de la fenêtre principale
  */
@@ -71,6 +74,7 @@ public class AnnonceController {
     private TableColumn<AnnonceVoiture, String> tcPhoto;
 
     private AnnonceService annonceService = new AnnonceService();
+    private static final Logger LOGGER = Logger.getLogger(AnnonceController.class.getName());
 
     /**
      * Appelée automatiquement par JavaFX à l'ouverture de la fenêtre.
@@ -324,7 +328,7 @@ public class AnnonceController {
                     }
                 });
             } catch (IOException | URISyntaxException e) {
-                System.out.println("Villes impossibles à charger");
+                LOGGER.log(Level.WARNING, "Villes impossibles à charger", e);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
