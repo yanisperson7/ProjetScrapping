@@ -2,7 +2,6 @@ package fr.cda.voiture.scraping;
 
 import fr.cda.voiture.model.AnnonceVoiture;
 import fr.cda.voiture.model.Site;
-import org.htmlunit.BrowserVersion;
 import org.htmlunit.HttpMethod;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebRequest;
@@ -19,25 +18,7 @@ import java.util.List;
 /**
  * Scraper du site Distinxion (https://www.distinxion.fr).
  */
-public class ScraperDistinxion {
-
-    /** Nombre maximum d'annonces renvoyées */
-    private static final int MAX_RESULTATS = 50;
-
-    /**
-     * Crée le navigateur sans fenêtre de HTMLUnit, avec les mêmes réglages pour les 3 méthodes du scraper.
-     *
-     * @return un WebClient configuré
-     */
-    private WebClient creerWebClient() {
-        WebClient webClient = new WebClient(BrowserVersion.CHROME);
-        webClient.getOptions().setTimeout(10000);
-        webClient.getOptions().setJavaScriptEnabled(false);
-        webClient.getOptions().setCssEnabled(false);
-        webClient.getOptions().setThrowExceptionOnScriptError(false);
-        webClient.getOptions().setThrowExceptionOnFailingStatusCode(false);
-        return webClient;
-    }
+public class ScraperDistinxion extends Scraper {
 
     /**
      * Recherche les annonces d'une marque et d'un modèle sur Distinxion.
@@ -46,6 +27,7 @@ public class ScraperDistinxion {
      * @param modele le modèle choisi
      * @return la liste des annonces trouvées (vide si erreur)
      */
+    @Override
     public List<AnnonceVoiture> rechercher(String marque, String modele) {
         List<AnnonceVoiture> annonces = new ArrayList<>();
 
@@ -60,7 +42,6 @@ public class ScraperDistinxion {
             wr.setAdditionalHeader("Referer", "https://www.distinxion.fr/");
 
             HtmlPage page = webClient.getPage(wr);
-            System.out.println(page.getPage().getTitleText());
 
             List<HtmlElement> carBlocks = page.getByXPath("//*[contains(@class,'card-body')]");
 
@@ -95,9 +76,9 @@ public class ScraperDistinxion {
                 annonce.setModele(modele);
                 annonce.setLieu("Non précisé");   // le lieu n'est pas affiché dans la liste
 
-                // replaceAll("[^0-9]", "") garde uniquement les chiffres : "19564 km" -> "19564"
-                annonce.setKms(Integer.parseInt(morceaux[0].replaceAll("[^0-9]", "")));
-                annonce.setAnnee(Integer.parseInt(morceaux[1].replaceAll("[^0-9]", "")));
+                // replaceAll(NON_CHIFFRES, "") garde uniquement les chiffres : "19564 km" -> "19564"
+                annonce.setKms(Integer.parseInt(morceaux[0].replaceAll(NON_CHIFFRES, "")));
+                annonce.setAnnee(Integer.parseInt(morceaux[1].replaceAll(NON_CHIFFRES, "")));
                 annonce.setEnergie(morceaux[2].trim());
                 annonce.setTransmission(morceaux[3].trim());
 
@@ -107,7 +88,7 @@ public class ScraperDistinxion {
                 // Prix, ex : "31 480€" -> 31480
                 HtmlElement prix = carte.getFirstByXPath(".//span[contains(@class,'fw-semibold')]");
                 if (prix != null) {
-                    annonce.setPrix(Integer.parseInt(prix.asNormalizedText().replaceAll("[^0-9]", "")));
+                    annonce.setPrix(Integer.parseInt(prix.asNormalizedText().replaceAll(NON_CHIFFRES, "")));
                 }
 
                 // Photo : l'URL est dans "src", et "alt" décrit la voiture

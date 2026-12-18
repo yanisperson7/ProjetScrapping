@@ -1,0 +1,8 @@
+module:org.example.projetscrapping
+fr.cda.voiture
+fr.cda.voiture.common
+fr.cda.voiture.controller
+fr.cda.voiture.dao
+fr.cda.voiture.model
+fr.cda.voiture.scraping
+fr.cda.voiture.service

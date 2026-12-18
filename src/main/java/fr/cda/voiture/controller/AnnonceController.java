@@ -5,25 +5,24 @@ import fr.cda.voiture.model.AnnonceVoiture;
 import fr.cda.voiture.model.Site;
 import fr.cda.voiture.service.AnnonceService;
 import fr.cda.voiture.service.EnvoiMail;
+import fr.cda.voiture.service.GeoService;
 import fr.cda.voiture.service.PDFService;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.control.Button;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.MouseEvent;
 import javafx.stage.FileChooser;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-import java.awt.*;
-import javafx.scene.input.MouseEvent;
+import java.awt.Desktop;
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,7 +36,7 @@ public class AnnonceController {
     @FXML
     private ComboBox<String> comboModele;
     @FXML
-    private TextField textFieldVilleCP;
+    private ComboBox<String> comboVille;
     @FXML
     private CheckBox checkLeBonCoin;
     @FXML
@@ -163,7 +162,7 @@ public class AnnonceController {
     public void effacer() {
         comboMarque.getSelectionModel().clearSelection();
         comboModele.getSelectionModel().clearSelection();
-        textFieldVilleCP.clear();
+        comboVille.getEditor().clear();
         checkLeBonCoin.setSelected(false);
         checkGuerCoet.setSelected(false);
         checkDistinxion.setSelected(false);
@@ -289,7 +288,7 @@ public class AnnonceController {
      */
     // Double-clic sur une ligne du tableau : ouvre l'annonce dans le navigateur
     @FXML
-    private void onTableauClick(MouseEvent event) throws Exception {
+    private void onTableauClick(MouseEvent event) throws IOException, URISyntaxException {
         AnnonceVoiture annonce = tvAnnonce.getSelectionModel().getSelectedItem(); // Selection de l'annonce
 
         if (event.getClickCount() == 2 && annonce != null) {
@@ -300,7 +299,7 @@ public class AnnonceController {
 
     // Ouvre le mode d'emploi en PDF
     @FXML
-    private void onModeEmploiClick() throws Exception {
+    private void onModeEmploiClick() throws IOException {
         File modeEmploi = new File("ModeEmploiFindCar.pdf");
 
         if (modeEmploi.exists()) {
@@ -308,6 +307,28 @@ public class AnnonceController {
         } else {
             afficherMessage("Le mode d'emploi est introuvable.");
         }
+    }
+
+    private final GeoService geoService = new GeoService();
+
+    @FXML
+    private void onVilleSaisie() {
+        String saisie = comboVille.getEditor().getText();
+        new Thread(() -> {
+            try {
+                List<String> villes = geoService.rechercher(saisie);
+                Platform.runLater(() -> {
+                    comboVille.getItems().setAll(villes);
+                    if (!villes.isEmpty()) {
+                        comboVille.show();
+                    }
+                });
+            } catch (IOException | URISyntaxException e) {
+                System.out.println("Villes impossibles à charger");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }).start();
     }
 
     /**

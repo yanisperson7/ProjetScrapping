@@ -2,7 +2,6 @@ package fr.cda.voiture.scraping;
 
 import fr.cda.voiture.model.AnnonceVoiture;
 import fr.cda.voiture.model.Site;
-import org.htmlunit.BrowserVersion;
 import org.htmlunit.HttpMethod;
 import org.htmlunit.WebClient;
 import org.htmlunit.WebRequest;
@@ -19,27 +18,7 @@ import java.util.List;
  * Scraper du site Guer Coët Automobiles (https://www.guercoetauto.com).
  * On lit la page de la marque, et on garde les voitures du modèle choisi.
  */
-public class ScraperGuerCoet {
-
-    /**
-     * Nombre maximum d'annonces renvoyées.
-     */
-    private static final int MAX_RESULTATS = 50;
-
-    /**
-     * Crée et configure le "navigateur" de HtmlUnit.
-     *
-     * @return le WebClient prêt à l'emploi
-     */
-    private WebClient creerWebClient() {
-        WebClient webClient = new WebClient(BrowserVersion.CHROME);
-        webClient.getOptions().setTimeout(10000);
-        webClient.getOptions().setJavaScriptEnabled(false);
-        webClient.getOptions().setCssEnabled(false);
-        webClient.getOptions().setThrowExceptionOnScriptError(false);
-        webClient.getOptions().setThrowExceptionOnFailingStatusCode(false);
-        return webClient;
-    }
+public class ScraperGuerCoet extends Scraper{
 
     /**
      * Recherche les annonces d'une marque et d'un modèle sur Guer Coët.
@@ -48,6 +27,7 @@ public class ScraperGuerCoet {
      * @param modele le modèle choisi
      * @return la liste des annonces trouvées (vide si erreur)
      */
+    @Override
     public List<AnnonceVoiture> rechercher(String marque, String modele) {
         List<AnnonceVoiture> annonces = new ArrayList<>();
         WebClient webClient = creerWebClient();
@@ -102,13 +82,13 @@ public class ScraperGuerCoet {
                     String texte = infos.asNormalizedText().replace("\u00A0", " ");
                     String[] morceaux = texte.split(" - ");
                     if (morceaux.length == 2) {
-                        annonce.setAnnee(Integer.parseInt(morceaux[0].replaceAll("[^0-9]", "")));
-                        annonce.setKms(Integer.parseInt(morceaux[1].replaceAll("[^0-9]", "")));
+                        annonce.setAnnee(Integer.parseInt(morceaux[0].replaceAll(NON_CHIFFRES, "")));
+                        annonce.setKms(Integer.parseInt(morceaux[1].replaceAll(NON_CHIFFRES, "")));
                     }
 
                     // "5 990 €" -> 5990
                     HtmlElement prix = carte.getFirstByXPath(".//div[contains(@class,'infoprice')]");
-                    annonce.setPrix(Integer.parseInt(prix.asNormalizedText().replaceAll("[^0-9]", "")));
+                    annonce.setPrix(Integer.parseInt(prix.asNormalizedText().replaceAll(NON_CHIFFRES, "")));
 
                     // Photo
                     HtmlElement image = carte.getFirstByXPath(".//img");

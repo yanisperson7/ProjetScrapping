@@ -25,4 +25,7 @@ module org.example.projetscrapping {
     exports fr.cda.voiture.dao;
     exports fr.cda.voiture.model;
     exports fr.cda.voiture.service;
+
+    requires java.net.http;
+    requires com.fasterxml.jackson.databind;
 }
